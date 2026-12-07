@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f6f2" />
+  <title>Backtrack — Reverse studio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    :root{--paper:#f7f6f2;--ink:#20221f;--muted:#777a72;--line:#dfdfd8;--lime:#d4f45b;--purple:#b4a7ff;--white:#fff;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:'Space Grotesk',sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);min-height:100vh}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+    .shell{max-width:1180px;margin:auto;padding:0 46px}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font:700 18px var(--display);letter-spacing:-.7px}.brand-mark{width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-size:15px}.nav-right{display:flex;align-items:center;gap:24px;color:var(--muted);font-size:12px}.local-pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--ink);font:11px var(--mono);display:flex;align-items:center;gap:7px}.local-pill:before{content:'';width:6px;height:6px;background:#92c448;border-radius:50%}
+    main{padding:54px 0 70px}.eyebrow{font:11px var(--mono);text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);display:flex;align-items:center;gap:9px}.eyebrow:before{content:'';width:20px;height:1px;background:#989a90}.hero{display:flex;align-items:flex-end;justify-content:space-between;margin:18px 0 36px}.hero h1{font:500 clamp(42px,6vw,70px)/.99 var(--display);letter-spacing:-4px;margin:0;max-width:590px}.hero h1 em{font-style:normal;color:#85877e}.hero-note{width:215px;color:var(--muted);font-size:13px;line-height:1.6;padding-bottom:5px}.studio{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(285px,.8fr);gap:16px;align-items:stretch}.workspace,.settings{border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.53);min-height:450px}.workspace{padding:18px;display:flex;flex-direction:column}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel-label{font:11px var(--mono);letter-spacing:.5px;color:var(--muted);text-transform:uppercase}.step{font:10px var(--mono);color:#a0a198}.dropzone{border:1px dashed #c9cbc2;background:#fafaf7;border-radius:11px;min-height:335px;flex:1;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;transition:.2s}.dropzone.drag{border-color:#6a6d61;background:#f1f3e8}.empty{max-width:300px;padding:25px}.upload-icon{width:53px;height:53px;border-radius:16px;background:var(--lime);display:grid;place-items:center;margin:0 auto 18px}.upload-icon svg{width:23px;height:23px}.empty h2{font:600 17px var(--display);margin:0 0 7px;letter-spacing:-.3px}.empty p{font-size:12px;color:var(--muted);margin:0 0 18px;line-height:1.5}.pick{border:1px solid var(--ink);border-radius:7px;background:var(--ink);color:#fff;padding:10px 15px;font-size:12px;font-weight:600}.pick:hover,.reverse-btn:hover{background:#41433d}.support{font:10px var(--mono);color:#a0a198;margin-top:14px}.media-preview{position:absolute;inset:0;background:#151612;display:none;align-items:center;justify-content:center}.media-preview video{width:100%;height:100%;object-fit:contain}.media-preview audio{width:min(80%,430px)}.file-card{position:absolute;bottom:13px;left:13px;right:13px;padding:11px 13px;background:rgba(28,29,25,.88);color:#fff;border-radius:8px;display:none;align-items:center;gap:10px;text-align:left}.file-type{background:var(--lime);color:var(--ink);border-radius:5px;padding:5px 7px;font:9px var(--mono)}.file-meta{min-width:0;flex:1}.file-name{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-size{font:9px var(--mono);color:#a9aaa3;margin-top:3px}.remove{border:0;background:transparent;color:#aaa;font-size:18px;padding:4px}.settings{padding:19px 20px;display:flex;flex-direction:column}.settings-title{font:600 15px var(--display);letter-spacing:-.3px;margin:0}.setting-block{margin-top:23px}.setting-label{font:10px var(--mono);text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px}.mode-tabs{display:flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}.mode-tabs button{flex:1;border:0;background:transparent;border-radius:5px;padding:9px 5px;font-size:11px;color:var(--muted)}.mode-tabs button.active{background:var(--ink);color:white}.mode-tabs button:disabled{opacity:.4;cursor:not-allowed}.toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}.toggle-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.switch{width:35px;height:20px;border:0;border-radius:20px;background:#d5d6cf;padding:3px;transition:.2s}.switch:after{content:'';display:block;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0002}.switch.on{background:#262821}.switch.on:after{transform:translateX(15px)}.quality-row{display:flex;gap:7px}.quality-row button{flex:1;border:1px solid var(--line);background:transparent;border-radius:6px;padding:8px 2px;font:9px var(--mono);color:var(--muted)}.quality-row button.active{border-color:var(--ink);color:var(--ink);background:#f1f1eb}.spacer{flex:1}.reverse-btn{width:100%;border:0;border-radius:8px;background:var(--ink);color:#fff;padding:14px;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:20px}.reverse-btn:disabled{opacity:.38;cursor:not-allowed}.reverse-btn svg{width:15px;height:15px}.status{min-height:16px;margin-top:9px;text-align:center;font:10px var(--mono);color:var(--muted)}.progress{height:3px;background:#e5e5de;border-radius:4px;margin-top:4px;overflow:hidden;display:none}.progress span{display:block;width:0;height:100%;background:#a2ca37;transition:width .15s}.result{display:none;margin-top:10px}.download{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--ink);font-size:11px;font-weight:600}.download:hover{background:#f0f0e9}.bottom{display:flex;align-items:center;justify-content:space-between;margin-top:25px;color:#92948b;font:10px var(--mono)}.bottom span:last-child{display:flex;align-items:center;gap:7px}.wave{display:flex;align-items:center;gap:2px;height:12px}.wave i{display:block;width:2px;border-radius:2px;background:#b2b3aa}.wave i:nth-child(3n){height:9px}.wave i:nth-child(3n+1){height:5px}.wave i:nth-child(3n+2){height:12px}
+    .reversed-preview{margin-top:14px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px}.reversed-preview[hidden]{display:none}.output-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.output-title{font:10px var(--mono);text-transform:uppercase;letter-spacing:.7px}.output-tag{font:9px var(--mono);color:#777a72}.output-media{display:grid;place-items:center;min-height:56px;border-radius:7px;overflow:hidden;background:#171813}.output-media video{display:block;width:100%;max-height:265px;object-fit:contain}.output-media audio{display:block;width:calc(100% - 24px);margin:12px}.output-media audio::-webkit-media-controls-panel{background:#f5f5ee}.quality-help,.privacy-note{display:block;color:var(--muted);font-size:10px;line-height:1.45}.quality-help{margin-top:8px}.privacy-note{margin-top:10px}.status[role=status]{line-height:1.5}
+    @media(max-width:760px){.shell{padding:0 19px}.topbar{height:65px}.nav-right>span:first-child{display:none}main{padding:36px 0 45px}.hero{display:block;margin-bottom:26px}.hero h1{letter-spacing:-2.5px}.hero-note{width:auto;margin-top:15px}.studio{grid-template-columns:1fr}.workspace{min-height:0}.dropzone{min-height:280px}.settings{min-height:0}.bottom{gap:12px;flex-wrap:wrap}}
+    @media(max-width:760px){.shell{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.workspace,.settings{border-radius:12px}.workspace{padding:14px}.settings{padding:17px}.dropzone{min-height:300px}.pick,.mode-tabs button,.quality-row button{min-height:44px}.reverse-btn{min-height:50px}.switch{width:44px;height:28px;padding:4px}.switch:after{width:20px;height:20px}.switch.on:after{transform:translateX(16px)}.remove{min-width:40px;min-height:40px}.file-card{min-height:54px}.output-media video{max-height:40vh}.bottom{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
+    @media(max-width:420px){.shell{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.hero h1{font-size:clamp(39px,12vw,52px);letter-spacing:-2.3px}.hero-note{font-size:12px}.panel-head{gap:8px}.workspace{padding:12px}.settings{padding:15px}.step{font-size:9px}.output-tag{font-size:8px}.bottom{font-size:9px}}
+    @media(max-width:360px){.output-tag{display:none}.quality-row{gap:5px}.quality-row button{font-size:8px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><a class="brand" href="#"><span class="brand-mark">↶</span>backtrack</a><div class="nav-right"><span>A tiny reverse studio</span><span class="local-pill">Runs in your browser</span></div></header>
+    <main>
+      <div class="eyebrow">A little time travel</div>
+      <section class="hero"><h1>Make it go<br><em>the other way.</em></h1><p class="hero-note">Drop in a video or audio file. Flip the timeline. Take home something unexpected.</p></section>
+      <section class="studio">
+        <div class="workspace">
+          <div class="panel-head"><span class="panel-label">01 / Your clip</span><span class="step">VIDEO · AUDIO</span></div>
+          <div class="dropzone" id="dropzone">
+            <div class="empty" id="empty"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/></svg></div><h2>Your clip starts here</h2><p>Drag a file in, or pick one from your device. Your media stays right here in this browser.</p><button class="pick" id="pick">Choose a file</button><div class="support">MP4 · MOV · WEBM · MP3 · WAV · M4A</div><div class="privacy-note">Long clips are reversed in short sections. Very large or high-resolution clips still depend on your device’s memory.</div></div>
+            <div class="media-preview" id="preview"></div>
+            <div class="file-card" id="filecard"><span class="file-type" id="filetype">VIDEO</span><span class="file-meta"><span class="file-name" id="filename"></span><span class="file-size" id="filesize"></span></span><button class="remove" id="remove" aria-label="Remove file">×</button></div>
+          </div>
+          <div class="reversed-preview" id="reversedPreview" hidden><div class="output-head"><span class="output-title">03 / Reversed preview</span><span class="output-tag">PLAY BEFORE YOU DOWNLOAD</span></div><div class="output-media" id="outputMedia"></div></div>
+          <input id="fileinput" type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.3gp,.mkv,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden />
+        </div>
+        <aside class="settings">
+          <div class="panel-head"><h2 class="settings-title">02 / Make it yours</h2><span class="step">SETTINGS</span></div>
+          <div class="setting-block"><div class="setting-label">Reverse</div><div class="mode-tabs"><button class="active" id="both">Video + audio</button><button id="videoOnly">Video only</button></div></div>
+          <div class="setting-block"><div class="toggle-row"><div>Keep the sound<small>Reverse audio along with the picture</small></div><button class="switch on" id="sound" aria-label="Toggle sound" role="switch" aria-checked="true"></button></div></div>
+          <div class="setting-block"><div class="setting-label">Export quality</div><div class="quality-row"><button data-quality="high" aria-label="High quality, up to 1080p">HIGH</button><button class="active" data-quality="balanced" aria-label="Balanced quality, up to 720p">BALANCED</button><button data-quality="small" aria-label="Small export, up to 480p">SMALL</button></div><small class="quality-help">Resolution adapts to the selected quality to keep processing lighter on phones.</small></div>
+          <div class="spacer"></div>
+          <button class="reverse-btn" id="reverse" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 5 2.8 10l4.7 5M3 10h10a4 4 0 0 1 4 4v1M12.5 5l4.7 5"/></svg><span>Reverse my clip</span></button>
+          <div class="progress" id="progress"><span id="bar"></span></div><div class="status" id="status" role="status" aria-live="polite">Ready when you are</div><div class="result" id="result"><a class="download" id="download" download>↓ &nbsp; Download reversed clip</a></div>
+        </aside>
+      </section>
+      <footer class="bottom"><span>NO UPLOADS. NO ACCOUNT. JUST FLIP.</span><span><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> MADE FOR THE LOOP</span></footer>
+    </main>
+  </div>
+  <script type="module">
+    import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+    import { toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
+    const $ = id => document.getElementById(id);
+    const ffmpeg = new FFmpeg();
+    const fileInput = $('fileinput');
+    let file = null;
+    let inputURL = null;
+    let resultURL = null;
+    let loaded = false;
+    let busy = false;
+    let quality = 'balanced';
+    let videoOnly = false;
+    let mediaKind = null;
+    let progressBase = 0;
+    let progressSpan = 1;
+    let lastFFmpegLog = '';
+
+    const VIDEO_EXTENSIONS = new Set(['mp4','mov','m4v','webm','3gp','mkv','avi']);
+    const AUDIO_EXTENSIONS = new Set(['mp3','wav','m4a','aac','flac','ogg','opus']);
+    const QUALITY = {
+      high: { maxSide: 1920, crf: '18' },
+      balanced: { maxSide: 1280, crf: '23' },
+      small: { maxSide: 854, crf: '29' },
+    };
+
+    const formatSize = bytes => bytes < 1024 * 1024
+      ? `${(bytes / 1024).toFixed(0)} KB`
+      : bytes < 1024 ** 3
+        ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+        : `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+
+    function kindOf(candidate) {
+      if (candidate.type?.startsWith('video/')) return 'video';
+      if (candidate.type?.startsWith('audio/')) return 'audio';
+      const extension = (candidate.name.split('.').pop() || '').toLowerCase();
+      if (VIDEO_EXTENSIONS.has(extension)) return 'video';
+      if (AUDIO_EXTENSIONS.has(extension)) return 'audio';
+      return null;
+    }
+
+    function extensionOf(candidate, kind) {
+      const extension = (candidate.name.split('.').pop() || '').toLowerCase();
+      if (/^[a-z0-9]{1,8}$/.test(extension)) return extension;
+      return kind === 'video' ? 'mp4' : 'm4a';
+    }
+
+    function safeBaseName(name) {
+      return name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'backtrack';
+    }
+
+    function setBusy(value) {
+      busy = value;
+      $('pick').disabled = value;
+      $('remove').disabled = value;
+      $('sound').disabled = value || mediaKind !== 'video';
+      $('both').disabled = value || mediaKind !== 'video';
+      $('videoOnly').disabled = value || mediaKind !== 'video';
+      document.querySelectorAll('[data-quality]').forEach(button => { button.disabled = value; });
+      fileInput.disabled = value;
+      $('reverse').disabled = value || !file;
+    }
+
+    function clearResult() {
+      const oldPlayer = $('outputMedia').querySelector('video,audio');
+      if (oldPlayer) {
+        oldPlayer.pause();
+        oldPlayer.removeAttribute('src');
+        oldPlayer.load();
+      }
+      $('outputMedia').innerHTML = '';
+      $('reversedPreview').hidden = true;
+      if (resultURL) URL.revokeObjectURL(resultURL);
+      resultURL = null;
+      $('result').style.display = 'none';
+      $('progress').style.display = 'none';
+      $('bar').style.width = '0';
+      $('status').textContent = 'Ready when you are';
+    }
+
+    function useFile(candidate) {
+      if (!candidate) return;
+      const kind = kindOf(candidate);
+      if (!kind) {
+        $('status').textContent = 'Choose a supported video or audio file.';
+        return;
+      }
+      if (inputURL) URL.revokeObjectURL(inputURL);
+      clearResult();
+      file = candidate;
+      mediaKind = kind;
+      videoOnly = false;
+      inputURL = URL.createObjectURL(candidate);
+      $('empty').style.display = 'none';
+
+      const preview = $('preview');
+      preview.replaceChildren();
+      const player = document.createElement(kind === 'video' ? 'video' : 'audio');
+      player.src = inputURL;
+      player.controls = true;
+      player.preload = 'metadata';
+      if (kind === 'video') player.playsInline = true;
+      preview.appendChild(player);
+      preview.style.display = 'flex';
+
+      $('filecard').style.display = 'flex';
+      $('filename').textContent = candidate.name;
+      $('filesize').textContent = formatSize(candidate.size);
+      $('filetype').textContent = kind.toUpperCase();
+      $('sound').parentElement.parentElement.style.opacity = kind === 'video' ? '1' : '.4';
+      $('sound').classList.toggle('on', kind === 'video');
+      $('sound').setAttribute('aria-checked', String(kind === 'video'));
+      $('both').classList.add('active');
+      $('videoOnly').classList.remove('active');
+      setBusy(false);
+      $('status').textContent = `${kind === 'video' ? 'Video' : 'Audio'} loaded · ready to reverse`;
+    }
+
+    $('pick').onclick = () => fileInput.click();
+    fileInput.onchange = event => {
+      useFile(event.target.files[0]);
+      fileInput.value = '';
+    };
+    $('remove').onclick = () => {
+      if (busy) return;
+      file = null;
+      mediaKind = null;
+      if (inputURL) URL.revokeObjectURL(inputURL);
+      inputURL = null;
+      $('preview').replaceChildren();
+      $('preview').style.display = 'none';
+      $('filecard').style.display = 'none';
+      $('empty').style.display = 'block';
+      $('sound').parentElement.parentElement.style.opacity = '1';
+      $('sound').disabled = false;
+      $('both').disabled = false;
+      $('videoOnly').disabled = false;
+      clearResult();
+      setBusy(false);
+    };
+
+    const dropzone = $('dropzone');
+    dropzone.ondragover = event => { event.preventDefault(); dropzone.classList.add('drag'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('drag');
+    dropzone.ondrop = event => {
+      event.preventDefault();
+      dropzone.classList.remove('drag');
+      useFile(event.dataTransfer.files[0]);
+    };
+
+    $('both').onclick = () => {
+      if (busy) return;
+      videoOnly = false;
+      $('both').classList.add('active');
+      $('videoOnly').classList.remove('active');
+      $('sound').classList.add('on');
+      $('sound').setAttribute('aria-checked', 'true');
+    };
+    $('videoOnly').onclick = () => {
+      if (busy) return;
+      videoOnly = true;
+      $('videoOnly').classList.add('active');
+      $('both').classList.remove('active');
+      $('sound').classList.remove('on');
+      $('sound').setAttribute('aria-checked', 'false');
+    };
+    $('sound').onclick = () => {
+      if (busy || mediaKind !== 'video') return;
+      $('sound').classList.toggle('on');
+      $('sound').setAttribute('aria-checked', String($('sound').classList.contains('on')));
+    };
+    document.querySelectorAll('[data-quality]').forEach(button => {
+      button.onclick = () => {
+        if (busy) return;
+        quality = button.dataset.quality;
+        document.querySelectorAll('[data-quality]').forEach(item => item.classList.toggle('active', item === button));
+      };
+    });
+
+    ffmpeg.on('log', ({ message }) => { lastFFmpegLog = message || lastFFmpegLog; });
+    ffmpeg.on('progress', ({ progress }) => {
+      if (!Number.isFinite(progress)) return;
+      const overall = Math.max(0, Math.min(1, progressBase + progressSpan * progress));
+      $('bar').style.width = `${Math.min(99, Math.round(overall * 100))}%`;
+    });
+
+    async function loadFFmpeg() {
+      if (loaded) return;
+      $('status').textContent = 'Loading the on-device video engine…';
+      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+      const classWorkerURL = new URL('./ffmpeg/worker.js', location.href).href;
+      await ffmpeg.load({
+        classWorkerURL,
+        coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
+      });
+      loaded = true;
+    }
+
+    async function readMediaInfo() {
+      const player = $('preview').querySelector('video,audio');
+      if (!player) throw new Error('The selected file could not be opened.');
+      if (player.readyState < 1) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('Could not read this file’s duration. Try exporting it as MP4 or M4A.')), 30000);
+          player.addEventListener('loadedmetadata', () => { clearTimeout(timer); resolve(); }, { once: true });
+          player.addEventListener('error', () => { clearTimeout(timer); reject(new Error('This browser could not read the media metadata.')); }, { once: true });
+        });
+      }
+      if (!Number.isFinite(player.duration) || player.duration <= 0) {
+        throw new Error('Could not read this file’s duration. Try exporting it as MP4 or M4A.');
+      }
+      return { duration: player.duration, width: player.videoWidth || 0, height: player.videoHeight || 0 };
+    }
+
+    function chooseChunkSeconds(info) {
+      if (mediaKind === 'audio') return 60;
+      const { maxSide } = QUALITY[quality];
+      const scale = Math.min(1, maxSide / Math.max(info.width, info.height));
+      const width = Math.max(2, Math.floor(info.width * scale / 2) * 2);
+      const height = Math.max(2, Math.floor(info.height * scale / 2) * 2);
+      const mobileOrLowMemory = matchMedia('(max-width: 760px)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+      const budgetBytes = (mobileOrLowMemory ? 96 : 256) * 1024 * 1024;
+      const estimatedBytesPerSecond = width * height * 1.5 * 30;
+      return Math.max(1, Math.min(12, Math.floor(budgetBytes / estimatedBytesPerSecond)));
+    }
+
+    async function execute(args, step, totalSteps) {
+      progressBase = step / totalSteps;
+      progressSpan = 1 / totalSteps;
+      const exitCode = await ffmpeg.exec(args);
+      if (exitCode !== 0) {
+        const details = lastFFmpegLog ? ` ${lastFFmpegLog}` : '';
+        throw new Error(`Media processing stopped (code ${exitCode}).${details}`);
+      }
+    }
+
+    function explainError(error) {
+      const message = String(error?.message || error || '');
+      if (/memory|allocation|out of bounds/i.test(message)) {
+        return 'This clip exceeded the available memory. Choose Small quality or try a shorter clip.';
+      }
+      if (/workerfs|mount|not supported/i.test(message)) {
+        return 'This browser could not open the file directly. Try a recent version of Safari or Chrome.';
+      }
+      if (/failed to fetch|network|import/i.test(message)) {
+        return 'The video engine could not load. Check your connection and try again.';
+      }
+      return message.length > 150 ? 'Could not reverse this file. Try MP4 video or M4A audio.' : `Could not reverse this file. ${message}`;
+    }
+
+    $('reverse').onclick = async () => {
+      if (!file || busy) return;
+      clearResult();
+      setBusy(true);
+      $('progress').style.display = 'block';
+      $('status').textContent = 'Preparing your clip…';
+      lastFFmpegLog = '';
+      const temporaryFiles = [];
+      let mounted = false;
+      let inputDirectoryCreated = false;
+      let wakeLock = null;
+
+      try {
+        const info = await readMediaInfo();
+        const chunkSeconds = chooseChunkSeconds(info);
+        const intervals = [];
+        for (let start = 0; start < info.duration - 0.001; start += chunkSeconds) {
+          intervals.unshift({ start, end: Math.min(info.duration, start + chunkSeconds) });
+        }
+        if (!intervals.length) throw new Error('This file is too short to process.');
+
+        await loadFFmpeg();
+        const extension = extensionOf(file, mediaKind);
+        const source = new File([file], `source.${extension}`, { type: file.type || (mediaKind === 'video' ? 'video/mp4' : 'audio/m4a') });
+        await ffmpeg.createDir('/input');
+        inputDirectoryCreated = true;
+        const inputPath = `/input/${source.name}`;
+        try {
+          mounted = await ffmpeg.mount('WORKERFS', { files: [source] }, '/input');
+          if (!mounted) throw new Error('WORKERFS is not available in this browser.');
+        } catch (mountError) {
+          if (file.size > 64 * 1024 * 1024) {
+            throw new Error('This browser cannot stream large local files. Try a recent version of Safari or Chrome.');
+          }
+          $('status').textContent = 'Preparing this small clip for processing…';
+          await ffmpeg.writeFile(inputPath, new Uint8Array(await file.arrayBuffer()));
+          temporaryFiles.push(inputPath);
+        }
+        const outputBase = safeBaseName(file.name);
+        const parts = [];
+        const totalSteps = intervals.length + 1;
+
+        if ('wakeLock' in navigator) {
+          try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) { /* optional on mobile */ }
+        }
+
+        for (let index = 0; index < intervals.length; index++) {
+          const interval = intervals[index];
+          const part = `reverse-part-${String(index).padStart(5, '0')}.${mediaKind === 'video' ? 'mkv' : 'wav'}`;
+          parts.push(part);
+          temporaryFiles.push(part);
+          $('status').textContent = intervals.length > 1
+            ? `Reversing section ${index + 1} of ${intervals.length}… Keep this tab open.`
+            : 'Reversing your clip…';
+
+          const args = [
+            '-ss', interval.start.toFixed(4),
+            '-t', (interval.end - interval.start).toFixed(4),
+            '-i', inputPath,
+          ];
+          if (mediaKind === 'video') {
+            const { maxSide, crf } = QUALITY[quality];
+            args.push('-map', '0:v:0', '-vf', `scale=w='min(${maxSide},iw)':h='min(${maxSide},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,reverse,setpts=PTS-STARTPTS`);
+            args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', crf, '-pix_fmt', 'yuv420p');
+            if ($('sound').classList.contains('on') && !videoOnly) {
+              args.push('-map', '0:a:0?', '-af', 'areverse,asetpts=PTS-STARTPTS', '-c:a', 'pcm_s16le');
+            } else {
+              args.push('-an');
+            }
+            args.push(part);
+          } else {
+            args.push('-vn', '-af', 'areverse,asetpts=PTS-STARTPTS', '-c:a', 'pcm_s16le', '-f', 'wav', part);
+          }
+          await execute(args, index, totalSteps);
+          $('bar').style.width = `${Math.round(((index + 1) / totalSteps) * 100)}%`;
+        }
+
+        const concatList = 'reverse-parts.txt';
+        temporaryFiles.push(concatList);
+        await ffmpeg.writeFile(concatList, new TextEncoder().encode(parts.map(part => `file '${part}'`).join('\n') + '\n'));
+        $('status').textContent = 'Joining reversed sections…';
+        const outputExtension = mediaKind === 'video' ? 'mp4' : 'm4a';
+        const outputName = `${outputBase}-reversed.${outputExtension}`;
+        temporaryFiles.push(outputName);
+        const concatArgs = ['-f', 'concat', '-safe', '0', '-i', concatList];
+        if (mediaKind === 'video') {
+          concatArgs.push('-c:v', 'copy');
+          if ($('sound').classList.contains('on') && !videoOnly) concatArgs.push('-c:a', 'aac', '-b:a', quality === 'high' ? '192k' : quality === 'small' ? '96k' : '128k');
+          else concatArgs.push('-an');
+        } else {
+          concatArgs.push('-c:a', 'aac', '-b:a', quality === 'high' ? '192k' : quality === 'small' ? '96k' : '128k');
+        }
+        concatArgs.push('-movflags', '+faststart', outputName);
+        await execute(concatArgs, intervals.length, totalSteps);
+
+        const data = await ffmpeg.readFile(outputName);
+        const mime = mediaKind === 'video' ? 'video/mp4' : 'audio/mp4';
+        resultURL = URL.createObjectURL(new Blob([data], { type: mime }));
+        $('download').href = resultURL;
+        $('download').download = outputName;
+        const player = document.createElement(mediaKind);
+        player.src = resultURL;
+        player.controls = true;
+        player.preload = 'metadata';
+        if (mediaKind === 'video') player.playsInline = true;
+        $('outputMedia').appendChild(player);
+        $('reversedPreview').hidden = false;
+        $('bar').style.width = '100%';
+        $('result').style.display = 'block';
+        $('status').textContent = 'Done · preview your reversed clip below';
+      } catch (error) {
+        console.error(error);
+        $('status').textContent = explainError(error);
+        $('progress').style.display = 'none';
+      } finally {
+        if (wakeLock) { try { await wakeLock.release(); } catch (_) { /* already released by browser */ } }
+        if (loaded) {
+          for (const path of temporaryFiles) {
+            try { await ffmpeg.deleteFile(path); } catch (_) { /* file may not have been created */ }
+          }
+          if (mounted) { try { await ffmpeg.unmount('/input'); } catch (_) { /* cleanup after failed job */ } }
+          if (inputDirectoryCreated) { try { await ffmpeg.deleteDir('/input'); } catch (_) { /* directory may already be gone */ } }
+        }
+        progressBase = 0;
+        progressSpan = 1;
+        setBusy(false);
+      }
+    };
+  </script>
+</body>
+</html>
